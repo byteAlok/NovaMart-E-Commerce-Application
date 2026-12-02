@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+
+# Production Build
+dist/
+build/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Testing & Coverage
+coverage/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Operating System
+.DS_Store
+Thumbs.db

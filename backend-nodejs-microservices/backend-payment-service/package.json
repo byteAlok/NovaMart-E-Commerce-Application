@@ -1,0 +1,32 @@
+{
+  "name": "backend-payment-service",
+  "version": "1.0.0",
+  "description": "Independent Payment Microservice (Mock Gateway, Transactions, Gateway Logs)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "lint:syntax": "node --check src/server.js"
+  },
+  "keywords": [
+    "ecommerce",
+    "microservices",
+    "payment",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "pg": "^8.13.1",
+    "redis": "^4.7.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  }
+}

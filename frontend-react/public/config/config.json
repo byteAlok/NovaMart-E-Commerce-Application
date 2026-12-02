@@ -1,0 +1,14 @@
+{
+  "appName": "NovaMart",
+  "requestTimeoutMs": 10000,
+  "services": {
+    "auth": "http://localhost:3001",
+    "userProfile": "http://localhost:3002",
+    "sellerProfile": "http://localhost:3003",
+    "product": "http://localhost:3004",
+    "cart": "http://localhost:3005",
+    "checkout": "http://localhost:3006",
+    "payment": "http://localhost:3007",
+    "orderHistory": "http://localhost:3008"
+  }
+}

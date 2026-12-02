@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaMart — E-Commerce Microservices Platform</title>
+    <meta
+      name="description"
+      content="NovaMart — Multi-vendor E-Commerce Microservices Platform with React storefront, Seller Studio, and 9 Node.js microservices."
+    />
+    <meta name="theme-color" content="#0B1220" />
+    <meta property="og:title" content="NovaMart — E-Commerce Microservices Platform" />
+    <meta
+      property="og:description"
+      content="Modern multi-vendor e-commerce marketplace and seller portal."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('novamart_theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.classList.toggle('dark', theme === 'dark');
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0F172A' : '#EEF2F6');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#EEF2F6] text-slate-900 antialiased dark:bg-[#0F172A] dark:text-slate-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
