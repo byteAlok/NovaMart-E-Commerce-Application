@@ -1,7 +1,10 @@
-
 # Dependencies
 node_modules/
 **/node_modules/
+
+# Allow cache-invalidation node_modules
+!terraform/modules/cache-invalidation/src/node_modules/
+!terraform/modules/cache-invalidation/src/node_modules/**
 
 # Environment Variables
 .env
@@ -26,3 +29,13 @@ Desktop.ini
 # Temporary Files
 *.tmp
 *.temp
+
+# Terraform working directory (created by terraform init)
+**/.terraform/*
+
+# Terraform State Files
+*.tfstate
+*.tfstate.*
+
+# Terraform Plan Files
+*.tfplan
