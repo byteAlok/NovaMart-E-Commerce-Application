@@ -3,67 +3,68 @@
 name: NovaMart - Frontend CI/CD
 
 on:
-    # push:
-    #     branches:
-    #         - main
-    #     paths:
-    #         - "frontend-react/**"
-    #         - ".github/workflows/frontend.yaml"
-    
-    workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - "frontend-react/**"
+  #     - ".github/workflows/frontend.yaml"
 
-# Github OIDC permissions
+  workflow_dispatch:
+
+# GitHub permissions
 permissions:
-    id-token: write
-    contents: read
+  contents: read
 
 jobs:
-    deploy-frontend:
-        name: Bulid and Deploy React Frontend
-        runs-on: ubuntu-latest
+  deploy-frontend:
+    name: Build and Deploy React Frontend
+    runs-on: ubuntu-latest
 
-        defaults:
-            run:
-                working-directory: frontend-react
+    defaults:
+      run:
+        working-directory: frontend-react
 
-        steps:
+    steps:
+      # 1. Checkout Source Code
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
 
-            # 1. Checkout Repository 
-            - name: Chechout Source Code
-              uses: actions/checkout@v4
+      # 2. Setup NodeJS
+      - name: Setup NodeJS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend-react/package-lock.json
 
-            # 2. Setup NodeJS
-            - name: Setup NodeJS
-              uses: actions/setup-node@v4
-              with:
-                node-version: '22'
+      # 3. Install Dependencies
+      - name: Install Dependencies
+        run: npm ci
 
-            # 3. Install Dependencies
-            - name: Install Dependencies
-              run: npm ci
-            
-            # 4. Build React (Vite) Application
-            - name: Build React (Vite) Application
-              run: npm run build
+      # 4. Build React (Vite) Application
+      - name: Build React (Vite) Application
+        run: npm run build
 
-            # 5. Configure AWS Credentials using OIDC 
-            - name: Configure AWS Credentials
-              uses: aws-actions/configure-aws-credentials@v4
-              with: 
-                role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-                aws-region: us-west-2
+      # 5. Configure AWS Credentials using Access Key and Secret Key
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-west-2
 
-            # 6. Upload Build Files to S3 
-            - name: Deploy Build to S3
-              run: aws s3 sync dist/ s3://novamart-frontend-app/ --delete
+      # 6. Upload Build Files to S3
+      - name: Deploy Build to S3
+        run: aws s3 sync dist/ s3://novamart-frontend-app/ --delete
 
-            # 7. CloudFront Cache Invalidation
-            - name: Invalidate CloudFront Cache
-              run: |
-                aws cloudfront create-invalidation \
-                --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
-                --paths "/*"
+      # 7. CloudFront Cache Invalidation
+      - name: Invalidate CloudFront Cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*"
 
-            # 8. Deployement Complete 
-            - name: Deployment Status
-              run: echo "NovaMart Frontend deployed successfully!"
+      # 8. Deployment Complete
+      - name: Deployment Status
+        run: echo "NovaMart Frontend deployed successfully!"

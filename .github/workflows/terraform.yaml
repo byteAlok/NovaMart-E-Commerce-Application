@@ -3,69 +3,68 @@
 name: NovaMart - Terraform CI/CD
 
 on:
-    # push:
-    #     branches:
-    #         - main
-    #     paths:
-    #         - "terraform/**"
-    #         - ".github/workflows/terraform.yaml"
-    
-    workflow_dispatch:
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - "terraform/**"
+  #     - ".github/workflows/terraform.yaml"
 
-# Github OIDC permissions
+  workflow_dispatch:
+
+# GitHub permissions
 permissions:
-    id-token: write
-    contents: read
+  contents: read
 
 jobs:
-    terrform:
-        name: Terraform Infrastructure
-        runs-on: ubuntu-latest
+  terraform:
+    name: Terraform Infrastructure
+    runs-on: ubuntu-latest
 
-        defaults:
-            run:
-                working-directory: terraform
+    defaults:
+      run:
+        working-directory: terraform
 
-        steps:
+    steps:
+      # 1. Checkout Repository
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
 
-            # 1. Checkout Repository
-            - name: Checkout Source Code
-              uses: actions/checkout@v4
-              
-            # 2. Configure AWS Credentials using OIDC
-            - name: Configure AWS Credentials
-              uses: aws-actions/configure-aws-credentials@v4
-              with:
-                role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-                aws-region: us-west-2
+      # 2. Configure AWS Credentials using Access Key and Secret Key
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-west-2
 
-            # 3. Setup Terraform 
-            - name: Setup Terraform
-              uses: hashicorp/setup-terraform@v3
-              with: 
-                terraform_version: 1.10.5
+      # 3. Setup Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
 
-            # 4. Terraform Format Check
-            - name: Terraform Format
-              run: terraform fmt -check -recursive
+      # 4. Terraform Format Check
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
 
-            # 5. Terrform Initialize
-            - name: Terraform Initialize
-              run: terraform init -input=false
+      # 5. Terraform Initialize
+      - name: Terraform Initialize
+        run: terraform init -input=false
 
-            # 6. Terraform Validate 
-            - name: Terraform Validate 
-              run: terraform validate
-            
-            # 7. Terraform Plan
-            - name: Terraform Plan 
-              run: terraform plan -input=false -out=tfplan
+      # 6. Terraform Validate
+      - name: Terraform Validate
+        run: terraform validate
 
-            # 8. Terraform Apply
-            - name: Terraform Apply
-              run: terraform apply -input=false -auto-approve tfplan
+      # 7. Terraform Plan
+      - name: Terraform Plan
+        run: terraform plan -input=false -out=tfplan
 
-            # 9. Deployment Complete
-            - name: Deployment Status
-              if: success()
-              run: echo "NovaMart infrastructure deployment completed!"
+      # 8. Terraform Apply
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve tfplan
+
+      # 9. Deployment Complete
+      - name: Deployment Status
+        if: success()
+        run: echo "NovaMart infrastructure deployment completed!"
