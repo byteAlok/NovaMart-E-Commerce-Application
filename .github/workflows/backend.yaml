@@ -112,6 +112,7 @@ jobs:
                    ".env.*" \
                    ".git/*" \
                    "node_modules/.cache/*" \
+                   "README.md" \
                    "*.log"
 
               # Deploy code to AWS Lambda
