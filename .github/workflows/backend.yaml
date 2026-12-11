@@ -1,124 +1,138 @@
+# NovaMart - Backend Deployment to AWS Lambda
 
-# NovaMart - Backend Deployment in Lambda
 name: NovaMart Backend Deployment
 
 on:
-    # push:
-    #   branches:
-    #     - main
-    #   paths:
-    #     - "backend-nodejs-microservices/**"
-    #     - ".github/workflows/backend.yaml"
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - "backend-nodejs-microservices/**"
+  #     - ".github/workflows/backend.yaml"
 
-    workflow_dispatch:
+  workflow_dispatch:
 
 # GitHub permissions
 permissions:
-    contents: read
+  contents: read
 
 jobs:
-    deploy-backend:
-        name: Build and Deploy Backend Microservices
-        runs-on: ubuntu-latest
+  deploy-backend:
+    name: Build and Deploy Backend Microservices
+    runs-on: ubuntu-latest
 
-        steps:
-            # 1. Checkout Repository
-            - name: Checkout Repository
-              uses: actions/checkout@v4
+    steps:
+      # 1. Checkout Repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-            # 2. Setup NodeJS
-            - name: Setup NodeJS
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "22"
+      # 2. Setup NodeJS
+      - name: Setup NodeJS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-            # 3. Configure AWS Credentials using Access Key and Secret Key
-            - name: Configure AWS Credentials
-              uses: aws-actions/configure-aws-credentials@v4
-              with:
-                  aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-                  aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-                  aws-region: us-west-2
+      # 3. Configure AWS Credentials
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-west-2
 
-            # 4. Build, ZIP and Deploy all 9 Microservices
-            - name: Build and Deploy Lambda Functions
-              shell: bash
-              run: |
-                  set -euo pipefail
+      # 4. Build, ZIP and Deploy all 9 Microservices
+      - name: Build and Deploy Lambda Functions
+        shell: bash
+        run: |
+          set -euo pipefail
 
-                  BASE_DIR="backend-nodejs-microservices"
+          # Backend root directory
+          BASE_DIR="$GITHUB_WORKSPACE/backend-nodejs-microservices"
 
-                  # Each service folder maps to its matching Lambda function
-                  SERVICES=(
-                    "backend-user-profile-service"
-                    "backend-product-service"
-                    "backend-auth-service"
-                    "backend-cart-service"
-                    "backend-checkout-service"
-                    "backend-payment-service"
-                    "backend-notification-service"
-                    "backend-order-history-service"
-                    "backend-seller-profile-service"
-                  )
+          # All 9 Lambda services
+          SERVICES=(
+            "backend-auth-service"
+            "backend-user-profile-service"
+            "backend-seller-profile-service"
+            "backend-product-service"
+            "backend-cart-service"
+            "backend-checkout-service"
+            "backend-payment-service"
+            "backend-order-history-service"
+            "backend-notification-service"
+          )
 
-                  for SERVICE in "${SERVICES[@]}"; do
+          # Verify backend root directory
+          if [ ! -d "$BASE_DIR" ]; then
+            echo "ERROR: Backend directory not found: $BASE_DIR"
+            exit 1
+          fi
 
-                    echo "-------------------------------------"
-                    echo "Deploying: $SERVICE"
-                    echo "-------------------------------------"
+          echo "Backend directory: $BASE_DIR"
 
-                    SERVICE_DIR="$BASE_DIR/$SERVICE"
+          # Deploy each microservice
+          for SERVICE in "${SERVICES[@]}"; do
 
-                    # Check whether service directory exists
-                    if [ ! -d "$SERVICE_DIR" ]; then
-                      echo "ERROR: Service directory not found: $SERVICE_DIR"
-                      exit 1
-                    fi
+            echo ""
+            echo "------------------------------------------------"
+            echo "Deploying: $SERVICE"
+            echo "------------------------------------------------"
 
-                    cd "$GITHUB_WORKSPACE/$SERVICE_DIR"
+            # Absolute service directory path
+            SERVICE_PATH="$BASE_DIR/$SERVICE"
 
-                    # Check package.json file
-                    if [ ! -f package.json ]; then
-                      echo "ERROR: package.json file not found in $SERVICE"
-                      exit 1
-                    fi
+            # Verify service directory
+            if [ ! -d "$SERVICE_PATH" ]; then
+              echo "ERROR: Service directory not found: $SERVICE_PATH"
+              exit 1
+            fi
 
-                    # Install production dependencies
-                    if [ -f package-lock.json ]; then
-                      npm ci --omit=dev
-                    else
-                      npm install --omit=dev
-                    fi
+            # Execute deployment inside subshell
+            (
+              cd "$SERVICE_PATH"
 
-                    # Create individual ZIP package
-                    ZIP_FILE="$RUNNER_TEMP/${SERVICE}.zip"
+              # Verify package.json
+              if [ ! -f package.json ]; then
+                echo "ERROR: package.json not found in $SERVICE"
+                exit 1
+              fi
 
-                    rm -f "$ZIP_FILE"
+              # Install production dependencies
+              if [ -f package-lock.json ]; then
+                npm ci --omit=dev
+              else
+                npm install --omit=dev
+              fi
 
-                    zip -qr "$ZIP_FILE" . \
-                      -x ".env" \
-                      -x ".env.*" \
-                      -x ".git/*" \
-                      -x "node_modules/.cache/*" \
-                      -x "*.log"
+              # Create deployment ZIP
+              ZIP_FILE="$RUNNER_TEMP/${SERVICE}.zip"
 
-                    echo "ZIP created: $ZIP_FILE"
+              zip -r "$ZIP_FILE" . \
+                -x ".env" \
+                   ".env.*" \
+                   ".git/*" \
+                   "node_modules/.cache/*" \
+                   "*.log"
 
-                    # Upload ZIP to its matching Lambda function
-                    aws lambda update-function-code \
-                      --function-name "$SERVICE" \
-                      --zip-file "fileb://$ZIP_FILE" \
-                      --region us-west-2
+              # Deploy code to AWS Lambda
+              aws lambda update-function-code \
+                --function-name "$SERVICE" \
+                --zip-file "fileb://$ZIP_FILE" \
+                --region us-west-2
 
-                    # Wait until Lambda finishes updating
-                    aws lambda wait function-updated \
-                      --function-name "$SERVICE" \
-                      --region us-west-2
+              # Wait until Lambda update completes
+              aws lambda wait function-updated \
+                --function-name "$SERVICE" \
+                --region us-west-2
 
-                    echo "Successfully deployed: $SERVICE"
+            )
 
-                  done
+            echo "Successfully deployed: $SERVICE"
 
-                  echo "-------------------------------------"
-                  echo "All 9 Lambda functions deployed!"
-                  echo "-------------------------------------"
+          done
+
+          # Deployment completion
+          echo ""
+          echo "------------------------------------------------"
+          echo "All 9 Lambda functions deployed successfully!"
+          echo "------------------------------------------------"
