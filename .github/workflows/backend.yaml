@@ -3,12 +3,12 @@
 name: NovaMart Backend Deployement
 
 on:
-    push:
-        branches:
-            - main
-        paths:
-            - "backend-nodejs-microservices/**"
-            - ".github/workflows/backend.yaml"
+    # push:
+    #     branches:
+    #         - main
+    #     paths:
+    #         - "backend-nodejs-microservices/**"
+    #         - ".github/workflows/backend.yaml"
     
     workflow_dispatch:
 
