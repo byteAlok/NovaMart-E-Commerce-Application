@@ -12,7 +12,7 @@ resource "aws_s3_bucket" "frontend" {
   }
 }
 
-# ------------------------------------------------------
+# ======================================================
 # S3 Bucket for NovaMart Backend Files
 
 resource "aws_s3_bucket" "backend" {
@@ -37,7 +37,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   restrict_public_buckets = true
 }
 
-# ------------------------------------------------------
+# ======================================================
 # Block Public Access for Backend Bucket
 
 resource "aws_s3_bucket_public_access_block" "backend" {
@@ -60,7 +60,7 @@ resource "aws_s3_bucket_versioning" "frontend" {
   }
 }
 
-# ------------------------------------------------------
+# ======================================================
 # Enable Versioning for Backend Bucket
 
 resource "aws_s3_bucket_versioning" "backend" {

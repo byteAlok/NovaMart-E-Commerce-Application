@@ -1,13 +1,24 @@
 
 # ======================================================
-# Parameter Store Outputs
+# Parameter Store Names
 
-output "parameter_name" {
-  description = "Parameter Store parameter name"
-  value       = aws_ssm_parameter.main.name
+output "parameter_names" {
+  description = "Service-specific Parameter Store parameter names"
+
+  value = {
+    for service, parameter in aws_ssm_parameter.main :
+    service => parameter.name
+  }
 }
 
-output "parameter_arn" {
-  description = "Parameter Store parameter ARN"
-  value       = aws_ssm_parameter.main.arn
+# ======================================================
+# Parameter Store ARNs
+
+output "parameter_arns" {
+  description = "Service-specific Parameter Store parameter ARNs"
+
+  value = {
+    for service, parameter in aws_ssm_parameter.main :
+    service => parameter.arn
+  }
 }

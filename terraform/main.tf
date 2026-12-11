@@ -1,22 +1,17 @@
 
 # ======================================================
-# 1. VPC Module
+# VPC MODULE
 
 module "vpc" {
   source = "./modules/vpc"
 
-  vpc_name = "novamart-dev-vpc"
-  vpc_cidr = "10.0.0.0/16"
+  vpc_name   = var.vpc_name
+  vpc_cidr   = var.vpc_cidr
+  aws_region = var.aws_region
 
-  availability_zones = [
-    "us-west-2a",
-    "us-west-2b"
-  ]
-
-  private_subnet_cidrs = [
-    "10.0.11.0/24",
-    "10.0.12.0/24"
-  ]
+  availability_zones  = var.availability_zones
+  public_subnet_cidrs = var.public_subnet_cidrs
+  private_subnet_cidrs = var.private_subnet_cidrs
 }
 
 # ======================================================
@@ -66,6 +61,9 @@ module "documentdb" {
 
 module "s3" {
   source = "./modules/s3"
+
+  frontend_bucket_name = "novamart-frontend-app"
+  backend_bucket_name  = "novamart-backend-files"
 }
 
 # ======================================================
@@ -78,9 +76,13 @@ module "secrets_manager" {
 # ======================================================
 # 6. Parameter Store Module
 
+
 module "parameter_store" {
   source = "./modules/parameter-store"
+
+  lambda_services = var.lambda_services
 }
+
 
 # ======================================================
 # 7. IAM Module
@@ -97,23 +99,12 @@ module "iam" {
 }
 
 # ======================================================
-# 8. Lambda Services
-# Only existing source directories are included
-
-locals {
-  lambda_services = [
-    "auth",
-    "products"
-  ]
-}
-
-# ======================================================
 # 9. Lambda Module
 
 module "lambda" {
   source = "./modules/lambda"
 
-  lambda_services = local.lambda_services
+  lambda_services = var.lambda_services
 
   lambda_role_arn = module.iam.lambda_role_arn
 
@@ -131,37 +122,116 @@ module "lambda" {
 
 # ======================================================
 # 10. CloudFront Module
-# Frontend Distribution
+# Frontend & Backend Distribution
 
 module "cloudfront" {
   source = "./modules/cloudfront"
 
   frontend_bucket_name = module.s3.frontend_bucket_id
+  backend_bucket_name  = module.s3.backend_bucket_id
 
   depends_on = [
     module.s3
   ]
 }
 
+# ------------------------------------------------------
+# Backend S3 Bucket Policy - Backend CloudFront Access
+
+resource "aws_s3_bucket_policy" "backend" {
+  bucket = module.s3.backend_bucket_id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Sid    = "AllowBackendCloudFrontReadOnlyAccess"
+        Effect = "Allow"
+
+        Principal = {
+          Service = "cloudfront.amazonaws.com"
+        }
+
+        Action = [
+          "s3:GetObject"
+        ]
+
+        Resource = "${module.s3.backend_bucket_arn}/*"
+
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = module.cloudfront.backend_distribution_arn
+          }
+        }
+      }
+    ]
+  })
+}
+
 # ======================================================
 # 11. CloudFront Cache Invalidation Module
 # S3 EventBridge -> Lambda -> CloudFront
 
-module "cache_invalidation" {
-  source = "./modules/cache-invalidation"
+# module "cache_invalidation" {
+#   source = "./modules/cache-invalidation"
 
-  frontend_bucket_name = module.s3.frontend_bucket_id
+#   frontend_bucket_name = module.s3.frontend_bucket_id
 
-  cloudfront_distribution_id = (
-    module.cloudfront.distribution_id
-  )
+#   cloudfront_distribution_id = (
+#     module.cloudfront.distribution_id
+#   )
 
-  cloudfront_distribution_arn = (
-    module.cloudfront.distribution_arn
-  )
+#   cloudfront_distribution_arn = (
+#     module.cloudfront.distribution_arn
+#   )
+
+#   depends_on = [
+#     module.s3,
+#     module.cloudfront
+#   ]
+# }
+
+# ======================================================
+# Compute Module - SSM EC2
+
+module "compute" {
+  source = "./modules/compute"
+
+  instance_type = "t3.micro"
+
+  public_subnet_ids = module.vpc.public_subnet_ids
+
+  ec2_security_group_id = module.vpc.ec2_security_group_id
 
   depends_on = [
-    module.s3,
-    module.cloudfront
+    module.vpc
+  ]
+}
+
+# ======================================================
+# ElastiCache - Valkey
+
+module "elasticache" {
+  source = "./modules/elasticache"
+
+  private_subnet_ids = module.vpc.private_subnet_ids
+
+  elasticache_security_group_id = module.vpc.elasticache_security_group_id
+
+  node_type = "cache.t3.micro"
+}
+
+
+# ============================================================
+# API Gateway Module
+
+module "api_gateway" {
+  source = "./modules/api-gateway"
+
+  lambda_function_arns = module.lambda.lambda_function_arns
+
+  depends_on = [
+    module.lambda
   ]
 }

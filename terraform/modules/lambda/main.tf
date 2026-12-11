@@ -74,8 +74,13 @@ resource "aws_lambda_function" "main" {
 
   environment {
     variables = {
-      SECRET_NAME             = "novamart/dev/config"
-      PARAM_NAME              = "/novamart/dev/config"
+      # Shared Secrets Manager Secret
+      SECRET_NAME = "novamart/dev/config"
+
+      # Service-Specific Parameter Store Parameter
+      PARAM_NAME = "/novamart/dev/${each.key}-config"
+
+      # Shared Environment Wrapper
       AWS_LAMBDA_EXEC_WRAPPER = "/opt/bin/wrapper.sh"
     }
   }

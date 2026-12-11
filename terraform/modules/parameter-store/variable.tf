@@ -1,15 +1,13 @@
 
 # ======================================================
-# Parameter Store Configuration
+# Lambda Services Configuration
 
-variable "parameter_name" {
-  description = "Parameter Store parameter name"
-  type        = string
-  default     = "/novamart/dev/config"
-}
+variable "lambda_services" {
+  description = "List of NovaMart services requiring Parameter Store parameters"
+  type        = list(string)
 
-variable "parameter_description" {
-  description = "Description of the Parameter Store parameter"
-  type        = string
-  default     = "NovaMart application configuration"
+  validation {
+    condition     = length(var.lambda_services) > 0
+    error_message = "At least one service must be provided."
+  }
 }

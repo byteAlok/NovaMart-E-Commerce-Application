@@ -107,14 +107,14 @@ output "secret_arn" {
 # ======================================================
 # Parameter Store Outputs
 
-output "parameter_name" {
-  description = "SSM Parameter Store parameter name"
-  value       = module.parameter_store.parameter_name
+output "parameter_names" {
+  description = "NovaMart service-specific Parameter Store names"
+  value       = module.parameter_store.parameter_names
 }
 
-output "parameter_arn" {
-  description = "SSM Parameter Store parameter ARN"
-  value       = module.parameter_store.parameter_arn
+output "parameter_arns" {
+  description = "NovaMart service-specific Parameter Store ARNs"
+  value       = module.parameter_store.parameter_arns
 }
 
 # ======================================================
@@ -169,22 +169,78 @@ output "frontend_website_url" {
 # ======================================================
 # Cache Invalidation Outputs
 
-output "cache_invalidation_lambda_name" {
-  description = "CloudFront invalidation Lambda name"
-  value       = module.cache_invalidation.lambda_function_name
+# output "cache_invalidation_lambda_name" {
+#   description = "CloudFront invalidation Lambda name"
+#   value       = module.cache_invalidation.lambda_function_name
+# }
+
+# output "cache_invalidation_lambda_arn" {
+#   description = "CloudFront invalidation Lambda ARN"
+#   value       = module.cache_invalidation.lambda_function_arn
+# }
+
+# output "frontend_eventbridge_rule_arn" {
+#   description = "Frontend EventBridge rule ARN"
+#   value       = module.cache_invalidation.eventbridge_rule_arn
+# }
+
+# output "frontend_eventbridge_rule_name" {
+#   description = "Frontend EventBridge rule name"
+#   value       = module.cache_invalidation.eventbridge_rule_name
+# }
+
+# ======================================================
+# Compute Outputs
+
+output "ssm_ec2_instance_id" {
+  description = "NovaMart SSM EC2 Instance ID"
+  value       = module.compute.instance_id
 }
 
-output "cache_invalidation_lambda_arn" {
-  description = "CloudFront invalidation Lambda ARN"
-  value       = module.cache_invalidation.lambda_function_arn
+output "ssm_ec2_private_ip" {
+  description = "NovaMart EC2 Private IP"
+  value       = module.compute.instance_private_ip
 }
 
-output "frontend_eventbridge_rule_arn" {
-  description = "Frontend EventBridge rule ARN"
-  value       = module.cache_invalidation.eventbridge_rule_arn
+output "ssm_ec2_public_ip" {
+  description = "NovaMart EC2 Public IP"
+  value       = module.compute.instance_public_ip
 }
 
-output "frontend_eventbridge_rule_name" {
-  description = "Frontend EventBridge rule name"
-  value       = module.cache_invalidation.eventbridge_rule_name
+output "ssm_ec2_iam_role_arn" {
+  description = "NovaMart EC2 IAM Role ARN"
+  value       = module.compute.iam_role_arn
+}
+
+# ======================================================
+# ElastiCache Outputs
+
+output "valkey_replication_group_id" {
+  value = module.elasticache.replication_group_id
+}
+
+output "valkey_primary_endpoint" {
+  value = module.elasticache.primary_endpoint
+}
+
+output "valkey_port" {
+  value = module.elasticache.port
+}
+
+# ============================================================
+# API Gateway Outputs
+
+output "api_gateway_id" {
+  description = "NovaMart API Gateway ID"
+  value       = module.api_gateway.api_id
+}
+
+output "api_gateway_endpoint" {
+  description = "NovaMart API Gateway endpoint"
+  value       = module.api_gateway.api_endpoint
+}
+
+output "api_gateway_stage" {
+  description = "NovaMart API Gateway stage"
+  value       = module.api_gateway.api_stage_name
 }

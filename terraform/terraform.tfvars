@@ -20,11 +20,11 @@ private_subnet_cidrs = [
 # RDS PostgreSQL Configuration
 
 rds_instance_class = "db.t3.micro"
-rds_db_password    = "CHANGE_THIS_RDS_PASSWORD"
+rds_db_password    = "Cloud123"
 
 # ======================================================
 # DocumentDB Configuration
 
-documentdb_db_password = "CHANGE_THIS_DOCUMENTDB_PASSWORD"
+documentdb_db_password = "Cloud123"
 
 # ======================================================

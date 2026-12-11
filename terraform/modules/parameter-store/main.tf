@@ -1,18 +1,28 @@
 
 # ======================================================
-# Parameter Store Parameter
+# Service-Specific Parameter Store Parameters
 
 resource "aws_ssm_parameter" "main" {
-  name        = var.parameter_name
-  description = var.parameter_description
+  for_each = toset(var.lambda_services)
+
+  name        = "/novamart/dev/${each.key}-config"
+  description = "NovaMart ${each.key} service configuration"
 
   type  = "String"
   value = "{}"
   tier  = "Standard"
 
   tags = {
-    Name        = var.parameter_name
+    Name        = "/novamart/dev/${each.key}-config"
+    Service     = each.key
     Project     = "NovaMart"
     Environment = "dev"
+  }
+
+  # Preserve values updated manually in Parameter Store
+  lifecycle {
+    ignore_changes = [
+      value
+    ]
   }
 }

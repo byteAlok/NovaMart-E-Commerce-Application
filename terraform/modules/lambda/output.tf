@@ -1,5 +1,4 @@
 
-
 # ======================================================
 # Lambda Function Names
 
@@ -7,8 +6,7 @@ output "lambda_function_names" {
   description = "Created Lambda function names"
 
   value = [
-    for lambda in aws_lambda_function.main :
-    lambda.function_name
+    for lambda in aws_lambda_function.main : lambda.function_name
   ]
 }
 
@@ -19,8 +17,7 @@ output "lambda_function_arns" {
   description = "Created Lambda function ARNs"
 
   value = {
-    for service, lambda in aws_lambda_function.main :
-    service => lambda.arn
+    for service, lambda in aws_lambda_function.main : service => lambda.arn
   }
 }
 
@@ -31,7 +28,6 @@ output "lambda_function_ids" {
   description = "Created Lambda function IDs"
 
   value = {
-    for service, lambda in aws_lambda_function.main :
-    service => lambda.id
+    for service, lambda in aws_lambda_function.main : service => lambda.id
   }
 }

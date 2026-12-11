@@ -1,13 +1,20 @@
 
 # ======================================================
-# Frontend S3 Bucket Lookup
+# FRONTEND S3 BUCKET LOOKUP
 
 data "aws_s3_bucket" "frontend" {
   bucket = var.frontend_bucket_name
 }
 
 # ======================================================
-# CloudFront Origin Access Control
+# BACKEND S3 BUCKET LOOKUP
+
+data "aws_s3_bucket" "backend" {
+  bucket = var.backend_bucket_name
+}
+
+# ======================================================
+# FRONTEND CLOUDFRONT ORIGIN ACCESS CONTROL
 
 resource "aws_cloudfront_origin_access_control" "frontend" {
   name                              = "novamart-frontend-oac"
@@ -18,7 +25,18 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 }
 
 # ======================================================
-# CloudFront Distribution
+# BACKEND CLOUDFRONT ORIGIN ACCESS CONTROL
+
+resource "aws_cloudfront_origin_access_control" "backend" {
+  name                              = "novamart-backend-oac"
+  description                       = "OAC for NovaMart backend S3 bucket"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
+# ======================================================
+# FRONTEND CLOUDFRONT DISTRIBUTION
 
 resource "aws_cloudfront_distribution" "frontend" {
   enabled             = true
@@ -27,8 +45,8 @@ resource "aws_cloudfront_distribution" "frontend" {
   price_class         = "PriceClass_100"
   is_ipv6_enabled     = true
 
-  # ======================================================
-  # S3 Origin Configuration
+  # ------------------------------------------------------
+  # Frontend S3 Origin
 
   origin {
     domain_name              = data.aws_s3_bucket.frontend.bucket_regional_domain_name
@@ -36,7 +54,7 @@ resource "aws_cloudfront_distribution" "frontend" {
     origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
   }
 
-  # ======================================================
+  # ------------------------------------------------------
   # Default Cache Behavior
 
   default_cache_behavior {
@@ -54,13 +72,11 @@ resource "aws_cloudfront_distribution" "frontend" {
       "HEAD"
     ]
 
-    compress = true
-
-    # AWS Managed CachingOptimized Policy
+    compress        = true
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
   }
 
-  # ======================================================
+  # ------------------------------------------------------
   # SPA Routing Error Responses
 
   custom_error_response {
@@ -77,7 +93,7 @@ resource "aws_cloudfront_distribution" "frontend" {
     error_caching_min_ttl = 0
   }
 
-  # ======================================================
+  # ------------------------------------------------------
   # Distribution Restrictions
 
   restrictions {
@@ -86,14 +102,14 @@ resource "aws_cloudfront_distribution" "frontend" {
     }
   }
 
-  # ======================================================
+  # ------------------------------------------------------
   # SSL Configuration
 
   viewer_certificate {
     cloudfront_default_certificate = true
   }
 
-  # ======================================================
+  # ------------------------------------------------------
   # Resource Tags
 
   tags = {
@@ -104,11 +120,78 @@ resource "aws_cloudfront_distribution" "frontend" {
 }
 
 # ======================================================
-# S3 Bucket Policy for CloudFront OAC
+# BACKEND CLOUDFRONT DISTRIBUTION
+
+resource "aws_cloudfront_distribution" "backend" {
+  enabled         = true
+  comment         = "NovaMart Backend Assets Distribution"
+  price_class     = "PriceClass_100"
+  is_ipv6_enabled = true
+
+  # ------------------------------------------------------
+  # Backend S3 Origin
+
+  origin {
+    domain_name              = data.aws_s3_bucket.backend.bucket_regional_domain_name
+    origin_id                = "novamart-backend-s3-origin"
+    origin_access_control_id = aws_cloudfront_origin_access_control.backend.id
+  }
+
+  # ------------------------------------------------------
+  # Default Cache Behavior
+
+  default_cache_behavior {
+    target_origin_id       = "novamart-backend-s3-origin"
+    viewer_protocol_policy = "redirect-to-https"
+
+    allowed_methods = [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ]
+
+    cached_methods = [
+      "GET",
+      "HEAD"
+    ]
+
+    compress        = true
+    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+  }
+
+  # ------------------------------------------------------
+  # Distribution Restrictions
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  # ------------------------------------------------------
+  # SSL Configuration
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
+
+  # ------------------------------------------------------
+  # Resource Tags
+
+  tags = {
+    Name        = "novamart-backend-cloudfront"
+    Project     = "NovaMart"
+    Environment = "dev"
+  }
+}
+
+# ======================================================
+# FRONTEND S3 BUCKET POLICY DOCUMENT
+# Allow Frontend CloudFront OAC Read Access
 
 data "aws_iam_policy_document" "frontend_cloudfront" {
   statement {
-    sid    = "AllowCloudFrontReadAccess"
+    sid    = "AllowFrontendCloudFrontReadAccess"
     effect = "Allow"
 
     principals {
@@ -127,10 +210,16 @@ data "aws_iam_policy_document" "frontend_cloudfront" {
     condition {
       test     = "StringEquals"
       variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.frontend.arn]
+
+      values = [
+        aws_cloudfront_distribution.frontend.arn
+      ]
     }
   }
 }
+
+# ======================================================
+# FRONTEND S3 BUCKET POLICY
 
 resource "aws_s3_bucket_policy" "frontend" {
   bucket = data.aws_s3_bucket.frontend.id

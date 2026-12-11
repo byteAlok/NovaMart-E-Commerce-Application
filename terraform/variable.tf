@@ -1,6 +1,15 @@
 
 # ======================================================
-# 1. VPC Configuration
+# AWS REGION
+
+variable "aws_region" {
+  description = "AWS region for NovaMart"
+  type        = string
+  default     = "us-west-2"
+}
+
+# ======================================================
+# VPC CONFIGURATION
 
 variable "vpc_name" {
   description = "Name of NovaMart VPC"
@@ -13,6 +22,9 @@ variable "vpc_cidr" {
   type        = string
   default     = "10.0.0.0/16"
 }
+
+# ======================================================
+# AVAILABILITY ZONES
 
 variable "availability_zones" {
   description = "Availability Zones for NovaMart VPC"
@@ -28,6 +40,22 @@ variable "availability_zones" {
     error_message = "At least one Availability Zone must be provided."
   }
 }
+
+# ======================================================
+# PUBLIC SUBNET CIDRS
+
+variable "public_subnet_cidrs" {
+  description = "CIDR blocks for public subnets"
+  type        = list(string)
+
+  default = [
+    "10.0.1.0/24",
+    "10.0.2.0/24"
+  ]
+}
+
+# ======================================================
+# PRIVATE SUBNET CIDRS
 
 variable "private_subnet_cidrs" {
   description = "CIDR blocks for private subnets"
@@ -45,7 +73,7 @@ variable "private_subnet_cidrs" {
 }
 
 # ======================================================
-# 2. RDS PostgreSQL Configuration
+# RDS POSTGRESQL CONFIGURATION
 
 variable "rds_instance_class" {
   description = "RDS PostgreSQL instance class"
@@ -65,7 +93,7 @@ variable "rds_db_password" {
 }
 
 # ======================================================
-# 3. DocumentDB Configuration
+# DOCUMENTDB CONFIGURATION
 
 variable "documentdb_db_password" {
   description = "Master password for DocumentDB"
@@ -76,4 +104,24 @@ variable "documentdb_db_password" {
     condition     = length(var.documentdb_db_password) >= 8
     error_message = "DocumentDB password must contain at least 8 characters."
   }
+}
+
+# ======================================================
+# Lambda Services Configuration
+
+variable "lambda_services" {
+  description = "List of NovaMart Lambda services"
+  type        = list(string)
+
+  default = [
+    "auth",
+    "user-profile",
+    "seller-profile",
+    "product",
+    "cart",
+    "checkout",
+    "payment",
+    "order-history",
+    "notification"
+  ]
 }

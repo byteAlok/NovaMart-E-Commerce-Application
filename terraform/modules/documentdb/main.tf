@@ -1,5 +1,27 @@
 
 # ======================================================
+# DocumentDB Cluster Parameter Group
+# Disable TLS
+
+resource "aws_docdb_cluster_parameter_group" "main" {
+  name        = "novamart-documentdb-parameter-group"
+  family      = "docdb5.0"
+  description = "NovaMart DocumentDB parameter group with TLS disabled"
+
+  parameter {
+    name         = "tls"
+    value        = "disabled"
+    apply_method = "pending-reboot"
+  }
+
+  tags = {
+    Name        = "novamart-documentdb-parameter-group"
+    Project     = "NovaMart"
+    Environment = "dev"
+  }
+}
+
+# ======================================================
 # DocumentDB Subnet Group
 
 resource "aws_docdb_subnet_group" "main" {
@@ -29,6 +51,9 @@ resource "aws_docdb_cluster" "main" {
 
   db_subnet_group_name   = aws_docdb_subnet_group.main.name
   vpc_security_group_ids = [var.documentdb_security_group_id]
+
+  # Disable TLS using custom parameter group
+  db_cluster_parameter_group_name = aws_docdb_cluster_parameter_group.main.name
 
   storage_encrypted = true
 

@@ -1,6 +1,6 @@
 
 # ======================================================
-# VPC Outputs
+# VPC OUTPUTS
 
 output "vpc_id" {
   description = "ID of NovaMart VPC"
@@ -13,7 +13,20 @@ output "vpc_cidr_block" {
 }
 
 # ======================================================
-# Subnet Outputs
+# PUBLIC SUBNET OUTPUTS
+
+output "public_subnet_ids" {
+  description = "IDs of all public subnets"
+  value       = aws_subnet.public[*].id
+}
+
+output "public_subnet_cidrs" {
+  description = "CIDR blocks of public subnets"
+  value       = aws_subnet.public[*].cidr_block
+}
+
+# ======================================================
+# PRIVATE SUBNET OUTPUTS
 
 output "private_subnet_ids" {
   description = "IDs of all private subnets"
@@ -21,12 +34,17 @@ output "private_subnet_ids" {
 }
 
 output "private_subnet_cidrs" {
-  description = "CIDR blocks of all private subnets"
+  description = "CIDR blocks of private subnets"
   value       = aws_subnet.private[*].cidr_block
 }
 
 # ======================================================
-# Route Table Outputs
+# ROUTE TABLE OUTPUTS
+
+output "public_route_table_id" {
+  description = "ID of public route table"
+  value       = aws_route_table.public.id
+}
 
 output "private_route_table_id" {
   description = "ID of private route table"
@@ -34,7 +52,15 @@ output "private_route_table_id" {
 }
 
 # ======================================================
-# Security Group Outputs
+# INTERNET GATEWAY OUTPUT
+
+output "internet_gateway_id" {
+  description = "ID of NovaMart Internet Gateway"
+  value       = aws_internet_gateway.main.id
+}
+
+# ======================================================
+# SECURITY GROUP OUTPUTS
 
 output "lambda_security_group_id" {
   description = "ID of Lambda Security Group"
@@ -67,7 +93,7 @@ output "elasticache_security_group_id" {
 }
 
 # ======================================================
-# VPC Endpoint Outputs
+# VPC ENDPOINT OUTPUTS
 
 output "s3_endpoint_id" {
   description = "ID of S3 Gateway VPC Endpoint"
@@ -80,23 +106,21 @@ output "ssm_endpoint_id" {
 }
 
 output "ssmmessages_endpoint_id" {
-  description = "ID of SSM Messages VPC Endpoint"
+  description = "ID of SSM Messages Interface VPC Endpoint"
   value       = aws_vpc_endpoint.ssmmessages.id
 }
 
 output "ec2messages_endpoint_id" {
-  description = "ID of EC2 Messages VPC Endpoint"
+  description = "ID of EC2 Messages Interface VPC Endpoint"
   value       = aws_vpc_endpoint.ec2messages.id
 }
 
 output "secretsmanager_endpoint_id" {
-  description = "ID of Secrets Manager VPC Endpoint"
+  description = "ID of Secrets Manager Interface VPC Endpoint"
   value       = aws_vpc_endpoint.secretsmanager.id
 }
 
 output "logs_endpoint_id" {
-  description = "ID of CloudWatch Logs VPC Endpoint"
+  description = "ID of CloudWatch Logs Interface VPC Endpoint"
   value       = aws_vpc_endpoint.logs.id
 }
-
-# ======================================================
