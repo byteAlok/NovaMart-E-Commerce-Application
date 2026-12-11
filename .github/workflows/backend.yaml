@@ -50,15 +50,15 @@ jobs:
 
                   # Each service folder maps to its matching Lambda function
                   SERVICES=(
-                    "backend-auth-service"
+                    "backend-user-profile-service"
                     "backend-product-service"
+                    "backend-auth-service"
                     "backend-cart-service"
                     "backend-checkout-service"
                     "backend-payment-service"
                     "backend-notification-service"
                     "backend-order-history-service"
                     "backend-seller-profile-service"
-                    "backend-user-profile-service"
                   )
 
                   for SERVICE in "${SERVICES[@]}"; do
