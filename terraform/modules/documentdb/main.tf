@@ -5,7 +5,7 @@
 
 resource "aws_docdb_cluster_parameter_group" "main" {
   name        = "novamart-documentdb-parameter-group"
-  family      = "docdb5.0"
+  family      = "docdb8.0"
   description = "NovaMart DocumentDB parameter group with TLS disabled"
 
   parameter {

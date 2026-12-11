@@ -3,7 +3,7 @@
 # Existing Infrastructure Resource Lookup
 
 data "aws_s3_bucket" "backend" {
-  bucket = "novamart-backend-files2"
+  bucket = "novamart-backend-files"
 }
 
 data "aws_secretsmanager_secret" "main" {
