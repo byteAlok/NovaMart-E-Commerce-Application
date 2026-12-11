@@ -261,9 +261,9 @@ resource "aws_security_group" "documentdb" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port       = 27017
-    to_port         = 27017
-    protocol        = "tcp"
+    from_port = 27017
+    to_port   = 27017
+    protocol  = "tcp"
     security_groups = [
       aws_security_group.lambda.id,
       aws_security_group.ec2.id
@@ -351,9 +351,9 @@ resource "aws_security_group" "postgres" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
+    from_port = 5432
+    to_port   = 5432
+    protocol  = "tcp"
     security_groups = [
       aws_security_group.lambda.id,
       aws_security_group.ec2.id
@@ -384,9 +384,9 @@ resource "aws_security_group" "elasticache" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port       = 6379
-    to_port         = 6379
-    protocol        = "tcp"
+    from_port = 6379
+    to_port   = 6379
+    protocol  = "tcp"
     security_groups = [
       aws_security_group.lambda.id,
       aws_security_group.ec2.id

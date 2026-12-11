@@ -134,7 +134,7 @@ resource "aws_iam_role_policy" "lambda_access" {
           "ssm:GetParameter"
         ]
 
-        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:parameter/novamart/dev/*-config"
+        Resource = "arn:aws:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter/novamart/dev/*-config"
       }
     ]
   })
