@@ -1,0 +1,71 @@
+
+# NovaMart - Terraform CI/CD
+name: NovaMart - Terraform CI/CD
+
+on:
+    # push:
+    #     branches:
+    #         - main
+    #     paths:
+    #         - "terraform/**"
+    #         - ".github/workflows/terraform.yaml"
+    
+    workflow_dispatch:
+
+# Github OIDC permissions
+permissions:
+    id-token: write
+    contents: read
+
+jobs:
+    terrform:
+        name: Terraform Infrastructure
+        runs-on: ubuntu-latest
+
+        defaults:
+            run:
+                working-directory: terraform
+
+        steps:
+
+            # 1. Checkout Repository
+            - name: Checkout Source Code
+              uses: actions/checkout@v4
+              
+            # 2. Configure AWS Credentials using OIDC
+            - name: Configure AWS Credentials
+              uses: aws-actions/configure-aws-credentials@v4
+              with:
+                role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+                aws-region: us-west-2
+
+            # 3. Setup Terraform 
+            - name: Setup Terraform
+              uses: hashicorp/setup-terraform@v3
+              with: 
+                terraform_version: 1.10.5
+
+            # 4. Terraform Format Check
+            - name: Terraform Format
+              run: terraform fmt -check -recursive
+
+            # 5. Terrform Initialize
+            - name: Terraform Initialize
+              run: terraform init -input=false
+
+            # 6. Terraform Validate 
+            - name: Terraform Validate 
+              run: terraform validate
+            
+            # 7. Terraform Plan
+            - name: Terraform Plan 
+              run: terraform plan -input=false -out=tfplan
+
+            # 8. Terraform Apply
+            - name: Terraform Apply
+              run: terraform apply -input=false -auto-approve tfplan
+
+            # 9. Deployment Complete
+            - name: Deployment Status
+              if: success()
+              run: echo "NovaMart infrastructure deployment completed!"

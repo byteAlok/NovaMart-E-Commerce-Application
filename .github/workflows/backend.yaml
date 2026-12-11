@@ -1,0 +1,120 @@
+
+# NovaMart - Backend Deployement in Lambda
+name: NovaMart Backend Deployement
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - "backend-nodejs-microservices/**"
+            - ".github/workflows/backend.yaml"
+    
+    workflow_dispatch:
+
+# Github OIDC permissions
+permissions:
+    id-token: write
+    contents: read
+
+jobs:
+    deploy-backend:
+        name: Build and Deploy Backend Microservices
+        runs-on: ubuntu-latest
+
+        steps:
+
+            # 1. Checkout Repository
+            - name: Checkout Repository
+              uses: actions/checkout@v4
+
+            # 2. Setup NodeJS
+            - name: Setup NodeJS
+              uses: actions/setup-node@v4
+              with:
+                node-version: '22'
+
+            # 3. Configure AWS Credentials using OIDC
+            - name: Configure AWS Credentials
+              uses: aws-action/configure-aws-credentials@v4
+              with:
+                role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+                aws-region: us-west-2
+
+            # 4. Build, ZIP and deploy all 9 microservices
+            - name: Build and Deploy Lambda Functions
+              shell: bash
+              run: |
+                set -euo pipefail
+
+                BASE_DIR="backend-nodejs-microservices"
+
+                # Each service folder maps to its matching Lambda function -------------
+                SERVICES=(
+                    "backend-auth-service"
+                    "backend-user-profile-service"
+                    "backend-seller-profile-service"
+                    "backend-product-service"
+                    "backend-cart-service"
+                    "backend-checkout-service"
+                    "backend-payment-service"
+                    "backend-order-history-service"
+                    "backend-notification-service"
+                )
+
+                for SERVICE in "${SERVICES[@]}"; do
+
+                    echo "-------------------------------------"
+                    echo "Deploying: $SERVICE"
+                    echo "-------------------------------------"
+
+                    SERVICE_DIR="$BASE_DIR/$SERVICE"
+
+                    # Check whether service directory exists ------------
+                    if [! -d "$SERVICE_DIR" ]; then
+                        echo "ERROR: Service directory not found: $SERVICE_DIR"
+                        exit 1
+                    fi 
+
+                    cd "$GITHUB_WORKSPACE/$SERVICE_DIR"
+
+                    # Check package.json file -----------
+                    if [! -f package.json ]; then
+                        echo "ERROR: package.json file not found in $SERVICE"
+                        exit 1
+                    fi
+
+                    # Install production dependencies -----------
+                    if [ -f package-lock.json ]; then
+                        npm ci --omit=dev
+                    else
+                        npm install --omit=dev
+                    fi
+
+                    # Create individual ZIP package -----------
+                    ZIP_FILE="$RUNNER_TEMP/${SERVICE}.zip"
+
+                    rm -f "$ZIP_FILE"
+
+                    zip -qr "$ZIP_FILE" . \
+                        -x ".env" \
+                        -x ".env.*" \
+                        -x ".git/*" \
+                        -x "node_modules/.cache/*" \
+                        -x "*.log"
+
+                    echo "ZIP created: $ZIP_FILE"
+
+                    # Upload ZIP to its matching Lambda function -----------
+                    aws lambda update-function-code \ 
+                        --function-name "$SERVICE" \
+                        --zip-file "fileb://$ZIP_FILE" \
+                        --region us-west-2
+
+                    echo "Successfully deployed: $SERVICE"
+                
+                done
+
+                echo "-------------------------------------"
+                echo "All 9 Lambda functions deployed!"
+                echo "-------------------------------------"
