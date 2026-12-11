@@ -1,6 +1,6 @@
 
 # NovaMart - Terraform CI/CD
-name: NovaMart - Terraform CI/CD
+name: NovaMart Infra Creation (Terraform)
 
 on:
   # push:

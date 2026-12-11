@@ -1,6 +1,6 @@
 
 # NovaMart - Frontend CI/CD
-name: NovaMart - Frontend CI/CD
+name: NovaMart Frontend Deployment
 
 on:
   # push:
