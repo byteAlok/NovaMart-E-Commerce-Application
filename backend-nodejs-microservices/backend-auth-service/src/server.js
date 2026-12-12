@@ -11,7 +11,7 @@ let server;
 async function startServer() {
   try {
     await connectSql();
-    await connectNoSql();
+    await connectNoSql(); 
 
     try {
       await connectCache();

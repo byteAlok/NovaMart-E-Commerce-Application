@@ -196,7 +196,8 @@ resource "aws_lambda_permission" "apigateway" {
 resource "aws_apigatewayv2_stage" "dev" {
   api_id = aws_apigatewayv2_api.main.id
 
-  name        = "dev"
+  # name        = "dev"
+  name        = "$default"
   auto_deploy = true
 
   tags = {
