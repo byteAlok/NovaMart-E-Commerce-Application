@@ -11,7 +11,7 @@ resource "aws_ssm_parameter" "main" {
   type  = "String"
   value = "{}"
   # tier  = "Standard"
-  tier  = "Advanced"
+  tier = "Advanced"
 
   tags = {
     Name        = "/novamart/dev/${each.key}-config"
