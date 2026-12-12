@@ -7,14 +7,14 @@
 
   "JWT_ISSUER": "backend-auth-service",
 
-  "STORAGE_PROVIDER": "s3",
   "LOCAL_UPLOAD_DIR": "uploads",
   "LOCAL_PUBLIC_BASE_URL": "/uploads",
   "MAX_FILE_SIZE_MB": "5",
   "MAX_PRODUCT_IMAGES": "5",
-
+  
+  "STORAGE_PROVIDER": "s3",
   "AWS_REGION": "us-west-2",
-  "AWS_S3_BUCKET": "novamart-backend-files2",
+  "AWS_S3_BUCKET": "novamart-backend-files",
   "AWS_S3_PUBLIC_URL": "https://d32bo3kc53ia4t.cloudfront.net",
 
   "PG_HOST": "novamart-postgres-dev.cfqw8ok0md6j.us-west-2.rds.amazonaws.com",
