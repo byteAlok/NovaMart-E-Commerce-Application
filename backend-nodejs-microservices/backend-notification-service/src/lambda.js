@@ -20,14 +20,14 @@ async function initializeConnections() {
       await connectNoSql();
       logger.info('DocumentDB connected');
 
-      try {
-        await connectCache();
-        logger.info('ElastiCache connected');
-      } catch (err) {
-        logger.warn('Redis connection failed', {
-          error: err.message,
-        });
-      }
+      // try {
+      //   await connectCache();
+      //   logger.info('ElastiCache connected');
+      // } catch (err) {
+      //   logger.warn('Redis connection failed', {
+      //     error: err.message,
+      //   });
+      // }
 
     })();
   }
