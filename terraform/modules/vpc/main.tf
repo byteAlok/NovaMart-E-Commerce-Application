@@ -67,6 +67,40 @@ resource "aws_internet_gateway" "main" {
 }
 
 # ======================================================
+# ELASTIC IP FOR NAT GATEWAY
+
+resource "aws_eip" "nat" {
+  domain = "vpc"
+
+  tags = {
+    Name        = "${var.vpc_name}-nat-eip"
+    Project     = "NovaMart"
+    Environment = "dev"
+  }
+}
+
+# ======================================================
+# NAT GATEWAY - PUBLIC SUBNET
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+
+  # NAT Gateway must be placed in a PUBLIC subnet
+  subnet_id = aws_subnet.public[0].id
+
+  tags = {
+    Name        = "${var.vpc_name}-nat-gateway"
+    Project     = "NovaMart"
+    Environment = "dev"
+  }
+
+  # Ensure Internet Gateway route is ready
+  depends_on = [
+    aws_route.public_internet
+  ]
+}
+
+# ======================================================
 # PUBLIC ROUTE TABLE
 
 resource "aws_route_table" "public" {
@@ -119,6 +153,15 @@ resource "aws_route_table_association" "private" {
 
   subnet_id      = aws_subnet.private[count.index].id
   route_table_id = aws_route_table.private.id
+}
+
+# ======================================================
+# PRIVATE ROUTE - OUTBOUND INTERNET THROUGH NAT
+
+resource "aws_route" "private_nat" {
+  route_table_id         = aws_route_table.private.id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id = aws_nat_gateway.main.id
 }
 
 # ======================================================
