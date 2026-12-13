@@ -13,10 +13,14 @@ set -e
 
 # PostgreSQL Configuration
 DB_HOST="localhost"
+
+# Database name
+DB_ADMIN_DB="postgres"
+
+# Master Username
 DB_USER="postgres"
 
 DB_PORT="5432"
-DB_ADMIN_DB="postgres"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 

@@ -1,15 +1,7 @@
-
 # NovaMart - Terraform CI/CD
 name: NovaMart Infra Creation (Terraform)
 
 on:
-  # push:
-  #   branches:
-  #     - main
-  #   paths:
-  #     - "terraform/**"
-  #     - ".github/workflows/terraform.yaml"
-
   workflow_dispatch:
 
 # GitHub permissions
@@ -25,12 +17,16 @@ jobs:
       run:
         working-directory: terraform
 
+    env:
+      AWS_REGION: us-west-2
+      TF_STATE_BUCKET: novamart-terraform-state-alok
+
     steps:
       # 1. Checkout Repository
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      # 2. Configure AWS Credentials using Access Key and Secret Key
+      # 2. Configure AWS Credentials
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -48,23 +44,52 @@ jobs:
       - name: Terraform Format
         run: terraform fmt -check -recursive
 
-      # 5. Terraform Initialize
+      # 5. Create S3 Bucket for Terraform State
+      - name: Create Terraform State Bucket
+        run: |
+          if aws s3api head-bucket \
+            --bucket "$TF_STATE_BUCKET" 2>/dev/null; then
+            echo "Terraform state bucket already exists."
+          else
+            echo "Creating Terraform state bucket..."
+
+            aws s3api create-bucket \
+              --bucket "$TF_STATE_BUCKET" \
+              --region "$AWS_REGION" \
+              --create-bucket-configuration \
+              LocationConstraint="$AWS_REGION"
+          fi
+
+          # Enable Bucket Versioning
+          aws s3api put-bucket-versioning \
+            --bucket "$TF_STATE_BUCKET" \
+            --versioning-configuration Status=Enabled
+
+          # Enable Default Encryption
+          aws s3api put-bucket-encryption \
+            --bucket "$TF_STATE_BUCKET" \
+            --server-side-encryption-configuration \
+            '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+
+          echo "Terraform state bucket is ready!"
+
+      # 6. Terraform Initialize
       - name: Terraform Initialize
         run: terraform init -input=false
 
-      # 6. Terraform Validate
+      # 7. Terraform Validate
       - name: Terraform Validate
         run: terraform validate
 
-      # 7. Terraform Plan
+      # 8. Terraform Plan
       - name: Terraform Plan
         run: terraform plan -input=false -out=tfplan
 
-      # 8. Terraform Apply
+      # 9. Terraform Apply
       - name: Terraform Apply
         run: terraform apply -input=false -auto-approve tfplan
 
-      # 9. Deployment Complete
+      # 10. Deployment Complete
       - name: Deployment Status
         if: success()
         run: echo "NovaMart infrastructure deployment completed!"
