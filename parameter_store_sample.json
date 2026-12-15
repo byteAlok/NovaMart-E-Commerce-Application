@@ -8,11 +8,22 @@
   "LOCAL_PUBLIC_BASE_URL": "/uploads",
   "MAX_FILE_SIZE_MB": "5",
   "MAX_PRODUCT_IMAGES": "5",
-  
+
   "STORAGE_PROVIDER": "s3",
+
   "AWS_REGION": "us-west-2",
   "AWS_S3_BUCKET": "novamart-backend-files",
   "AWS_S3_PUBLIC_URL": "https://d32bo3kc53ia4t.cloudfront.net",
+
+  "AZURE_STORAGE_REGION": "centralindia",
+  "AZURE_STORAGE_ACCOUNT_NAME": "",
+  "AZURE_STORAGE_CONTAINER": "products",
+  "AZURE_STORAGE_PUBLIC_URL": "",
+
+  "GCP_PROJECT_ID": "",
+  "GCP_STORAGE_REGION": "asia-south1",
+  "GCP_STORAGE_BUCKET": "",
+  "GCP_STORAGE_PUBLIC_URL": "",
 
   "PG_DATABASE": "ecommerce_product_db",
 
