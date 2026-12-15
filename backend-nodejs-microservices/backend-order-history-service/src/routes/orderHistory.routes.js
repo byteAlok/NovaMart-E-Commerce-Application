@@ -65,7 +65,7 @@ router.post('/records', requireInternalApiKey, orderHistoryController.recordEntr
  *       200:
  *         description: Paginated user order summaries
  */
-router.get('/orders', authenticate, orderHistoryController.getUserOrders);
+router.get('/orders', authenticate, authorizeRoles('user'), orderHistoryController.getUserOrders);
 
 /**
  * @openapi
@@ -89,7 +89,7 @@ router.get('/orders', authenticate, orderHistoryController.getUserOrders);
  *       404:
  *         description: Order record not found
  */
-router.get('/orders/:orderId', authenticate, orderHistoryController.getOrderDetail);
+router.get('/orders/:orderId', authenticate, authorizeRoles('user'), orderHistoryController.getOrderDetail);
 
 /**
  * @openapi

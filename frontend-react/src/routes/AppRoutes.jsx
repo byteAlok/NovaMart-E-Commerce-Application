@@ -91,7 +91,7 @@ export function AppRoutes() {
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
         {/* Authenticated Buyer / User Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['user', 'seller']} />}>
+        <Route element={<ProtectedRoute allowedRoles={['user']} />}>
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/payment/:orderId" element={<PaymentPage />} />
           <Route path="/orders" element={<OrderHistoryPage />} />

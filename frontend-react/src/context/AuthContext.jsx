@@ -72,9 +72,9 @@ export function AuthProvider({ children }) {
     tokenStorage.setUser(loggedInUser);
     setUser(loggedInUser);
 
-    // Merge guest cart into user cart if a guest session existed
+    // Merge guest cart into customer cart if a guest session existed
     const guestId = tokenStorage.getGuestId();
-    if (guestId) {
+    if (guestId && loggedInUser?.role === 'user') {
       try {
         await cartApi.mergeGuestCart(guestId);
         tokenStorage.clearGuestId();

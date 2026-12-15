@@ -10,20 +10,20 @@ export const authApi = {
     );
   },
 
-  verifyOtp({ email, otp }) {
+  verifyOtp({ email, otp, role }) {
     return httpClient.post(
       'auth',
       '/api/v1/auth/verify-otp',
-      { email, otp },
+      { email, otp, ...(role ? { role } : {}) },
       { auth: false },
     );
   },
 
-  resendOtp({ email }) {
+  resendOtp({ email, role }) {
     return httpClient.post(
       'auth',
       '/api/v1/auth/resend-otp',
-      { email },
+      { email, ...(role ? { role } : {}) },
       { auth: false },
     );
   },

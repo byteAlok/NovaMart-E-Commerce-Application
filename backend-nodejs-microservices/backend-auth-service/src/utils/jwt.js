@@ -28,6 +28,7 @@ export function signAccessToken({ userId, email, role, jti }) {
       sub: userId,
       email,
       role,
+      accountType: role === 'seller' ? 'seller' : 'customer',
       jti,
     },
     env.jwt.secret,

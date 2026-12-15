@@ -38,10 +38,15 @@ export async function authenticate(req, _res, next) {
       throw new AppError(401, 'UNAUTHORIZED', 'Session has been revoked or expired');
     }
 
+    if (session.role !== decoded.role || session.userId !== decoded.sub) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Session identity mismatch');
+    }
+
     req.user = {
       id: decoded.sub,
       email: decoded.email,
       role: decoded.role,
+      accountType: decoded.accountType || (decoded.role === 'seller' ? 'seller' : 'customer'),
       jti: decoded.jti,
     };
 
@@ -65,3 +70,6 @@ export function authorizeRoles(...allowedRoles) {
     return next();
   };
 }
+
+export const requireCustomer = authorizeRoles('user');
+export const requireSeller = authorizeRoles('seller');

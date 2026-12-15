@@ -18,16 +18,18 @@ const registerSchema = z.object({
 const verifyOtpSchema = z.object({
   email: z.string().trim().email('email must be a valid email address'),
   otp: z.string().trim().regex(/^\d{6}$/, 'otp must be a 6-digit numeric code'),
+  role: z.enum(['user', 'seller']).optional(),
 });
 
 const resendOtpSchema = z.object({
   email: z.string().trim().email('email must be a valid email address'),
+  role: z.enum(['user', 'seller']).optional(),
 });
 
 const loginSchema = z.object({
   email: z.string().trim().email('email must be a valid email address'),
   password: z.string().min(1, 'password is required'),
-  role: z.enum(['user', 'seller']).optional(),
+  role: z.enum(['user', 'seller']).default('user'),
 });
 
 function validate(schema, payload) {
@@ -102,7 +104,7 @@ export const authController = {
   }),
 
   me: asyncHandler(async (req, res) => {
-    const user = await authService.getCurrentUser(req.user.id);
+    const user = await authService.getCurrentUser(req.user.id, req.user.role);
 
     return res.status(200).json({
       success: true,

@@ -50,12 +50,12 @@ export const userRepository = {
     return mapUserRow(result.rows[0]);
   },
 
-  async createUser({ id, email, passwordHash, fullName, role }) {
+  async createUser({ id, email, passwordHash, fullName }) {
     const result = await query(
       `INSERT INTO users (id, email, password_hash, full_name, role, is_verified, is_active)
-       VALUES ($1, LOWER($2), $3, $4, $5, FALSE, TRUE)
+       VALUES ($1, LOWER($2), $3, $4, 'user', FALSE, TRUE)
        RETURNING id, email, password_hash, full_name, role, is_verified, is_active, created_at, updated_at`,
-      [id, email, passwordHash, fullName, role],
+      [id, email, passwordHash, fullName],
     );
     return mapUserRow(result.rows[0]);
   },

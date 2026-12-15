@@ -23,7 +23,7 @@ export const otpService = {
   /**
    * Generates a new 6-digit OTP, stores its hash in MongoDB, and sends it via Notification Service.
    */
-  async issueOtp({ userId, email, fullName }) {
+  async issueOtp({ userId, email, fullName, role = 'user' }) {
     const otp = generateSixDigitOtp();
     const otpHash = hashOtp(otp);
     const expiresAt = new Date(Date.now() + env.otp.expiryMinutes * 60 * 1000);
@@ -31,6 +31,7 @@ export const otpService = {
     await otpRepository.createOrReplaceOtp({
       userId,
       email,
+      role,
       otpHash,
       purpose: 'email_verification',
       maxAttempts: env.otp.maxAttempts,
@@ -52,8 +53,8 @@ export const otpService = {
   /**
    * Generates and sends a fresh verification OTP.
    */
-  async resendOtp({ userId, email, fullName }) {
-    await this.issueOtp({ userId, email, fullName });
+  async resendOtp({ userId, email, fullName, role = 'user' }) {
+    await this.issueOtp({ userId, email, fullName, role });
 
     return {
       otpExpiresInMinutes: env.otp.expiryMinutes,
@@ -63,14 +64,14 @@ export const otpService = {
   /**
    * Validates OTP expiry, max attempts, and HMAC digest before clearing the OTP record.
    */
-  async verifyOtp({ email, otp }) {
-    const record = await otpRepository.findLatestByEmail(email, 'email_verification');
+  async verifyOtp({ email, otp, role = 'user' }) {
+    const record = await otpRepository.findLatestByEmail(email, 'email_verification', role);
     if (!record) {
       throw new AppError(404, 'NOT_FOUND', 'No active OTP found for this email');
     }
 
     if (new Date(record.expiresAt).getTime() <= Date.now()) {
-      await otpRepository.deleteByEmail(email, 'email_verification');
+      await otpRepository.deleteByEmail(email, 'email_verification', role);
       throw new AppError(422, 'UNPROCESSABLE_ENTITY', 'OTP has expired. Please request a new one');
     }
 
@@ -96,7 +97,7 @@ export const otpService = {
       );
     }
 
-    await otpRepository.deleteByEmail(email, 'email_verification');
+    await otpRepository.deleteByEmail(email, 'email_verification', role);
     return true;
   },
 };

@@ -52,3 +52,16 @@ export function authenticate(req, _res, next) {
 
   return next();
 }
+
+export function requireCustomerOrInternal(req, _res, next) {
+  if (req.isInternal && !req.user) {
+    return next();
+  }
+  if (!req.user) {
+    return next(new AppError(401, 'UNAUTHORIZED', 'Authentication required'));
+  }
+  if (req.user.role !== 'user') {
+    return next(new AppError(403, 'FORBIDDEN', 'Customer role is required for payment operations'));
+  }
+  return next();
+}

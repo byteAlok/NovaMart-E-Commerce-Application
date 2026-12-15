@@ -8,6 +8,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Ignore uploaded files inside all services, keep folders
+backend-*/uploads/**/*
+
 # Logs
 logs/
 **/logs/

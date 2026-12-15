@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, requireInternalApiKey } from '../middlewares/auth.middleware.js';
+import { authenticate, authorizeRoles, requireInternalApiKey } from '../middlewares/auth.middleware.js';
 import { checkoutController } from '../controllers/checkout.controller.js';
 
 const router = Router();
@@ -10,7 +10,7 @@ router.post(
   checkoutController.confirmOrderInternal,
 );
 
-router.use(authenticate);
+router.use(authenticate, authorizeRoles('user'));
 
 /**
  * @openapi

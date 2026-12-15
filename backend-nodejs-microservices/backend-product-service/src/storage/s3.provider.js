@@ -21,7 +21,9 @@ async function getS3Client() {
   if (!s3ClientInstance) {
     const { S3Client } = s3Module;
     const clientConfig = { region: env.storage.s3.region };
+
     if (env.storage.s3.accessKeyId && env.storage.s3.secretAccessKey) {
+
       clientConfig.credentials = {
         accessKeyId: env.storage.s3.accessKeyId,
         secretAccessKey: env.storage.s3.secretAccessKey,

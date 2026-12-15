@@ -18,6 +18,9 @@ function verifyBearerToken(authHeader) {
     if (!decoded?.sub || !decoded?.role) {
       throw new AppError(401, 'UNAUTHORIZED', 'Invalid token claims');
     }
+    if (decoded.role !== 'user') {
+      throw new AppError(403, 'FORBIDDEN', 'Customer role is required for cart operations');
+    }
     return {
       id: decoded.sub,
       email: decoded.email || '',

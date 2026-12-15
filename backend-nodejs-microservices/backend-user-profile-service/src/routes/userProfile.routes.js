@@ -5,7 +5,7 @@ import { userProfileController } from '../controllers/userProfile.controller.js'
 
 const router = Router();
 
-router.use(authenticate, authorizeRoles('user', 'seller'));
+router.use(authenticate, authorizeRoles('user'));
 
 /**
  * @openapi

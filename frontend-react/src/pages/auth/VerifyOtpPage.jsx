@@ -123,7 +123,7 @@ export function VerifyOtpPage() {
 
     setLoading(true);
     try {
-      const res = await verifyOtp({ email: email.trim(), otp: otpValue });
+      const res = await verifyOtp({ email: email.trim(), otp: otpValue, role: roleHint });
       setVerified(true);
       setStatus({
         type: 'success',
@@ -167,7 +167,7 @@ export function VerifyOtpPage() {
 
     setResending(true);
     try {
-      const res = await resendOtp({ email: email.trim() });
+      const res = await resendOtp({ email: email.trim(), role: roleHint });
       setOtpDigits(Array(OTP_LENGTH).fill(''));
       inputRefs.current[0]?.focus();
       setStatus({

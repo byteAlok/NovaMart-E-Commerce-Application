@@ -52,7 +52,7 @@ router.get('/:productId/reviews', reviewController.listReviews);
 router.post(
   '/:productId/reviews',
   authenticate,
-  authorizeRoles('user', 'seller'),
+  authorizeRoles('user'),
   reviewController.createReview,
 );
 
@@ -99,13 +99,13 @@ router.post(
 router.put(
   '/:productId/reviews/:reviewId',
   authenticate,
-  authorizeRoles('user', 'seller'),
+  authorizeRoles('user'),
   reviewController.updateReview,
 );
 router.delete(
   '/:productId/reviews/:reviewId',
   authenticate,
-  authorizeRoles('user', 'seller'),
+  authorizeRoles('user'),
   reviewController.deleteReview,
 );
 

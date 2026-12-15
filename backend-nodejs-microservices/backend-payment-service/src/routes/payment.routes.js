@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { authenticate } from '../middlewares/auth.middleware.js';
+import { authenticate, requireCustomerOrInternal } from '../middlewares/auth.middleware.js';
 import { paymentController } from '../controllers/payment.controller.js';
 
 const router = Router();
 
-router.use(authenticate);
+router.use(authenticate, requireCustomerOrInternal);
 
 /**
  * @openapi
